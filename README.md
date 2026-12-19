@@ -37,6 +37,35 @@ The synthetic studio example has five requests. E offers the largest individual 
 
 `--demo` uses the bundled CSV and explains C by default. Try `--demo --explain E`. A file or standard input produces the basic report unless you add `--explain ID`.
 
+## Can we promise two bookings together?
+
+On two different mornings, **every** request appears in one of two optimal schedules. Requiring or dropping any one request costs zero. On both days A and D have identical times and priorities, and the maximum is eight. Only the times of the other requests change.
+
+| Synthetic example | Both optimal schedules | Best score requiring A and D | What to tell the organizer |
+|---|---|---|---|
+| [First morning](examples/morning-one.csv) | A+C or E+B+D | 6 | Promising both costs two points. |
+| [Second morning](examples/morning-two.csv) | B+C or E+A+D | 8 | Both fit in one optimal schedule. |
+
+Individual frequencies alone cannot tell these cases apart. Run the optional pair check to see one example and the exact count for **each** of the four possibilities.
+
+```sh
+python3 -I -B -S paircheck.py examples/morning-one.csv --pair A D
+python3 -I -B -S paircheck.py examples/morning-two.csv --pair A D
+python3 -I -B -S paircheck.py --demo --format html > pair-demo.html
+```
+
+Open `pair-demo.html` locally and select a cell with the mouse or arrow keys. This smaller four-request example makes the distinction between **lost points** and **changed priorities** easy to see.
+
+| Increases in A and D | Best score at those priorities | Optimal schedules with both |
+|---|---|---|
+| Original priorities | 8 | 0 of 2 |
+| +2 each | 10 | 1 of 3 |
+| +3 each | 12 | 1 of 1 |
+
+A+C and B+D start at 8. A+D starts at 6. Raising A helps A+C and A+D equally, so only D can close that two-point gap. Against B+D only A can help. The minimum combined increase is four for a tie or six for a strict win. These are hypothetical changes. The maximum at the original priorities stays eight.
+
+The companion reads the same CSV, JSON and standard input formats as the main program. Supply two different existing IDs with `--pair LEFT RIGHT`. Only `--demo` supplies a default pair, A and D. The grid samples changes at zero, one where allowed and the endpoints of the cheapest splits. The minimum totals cover **all** legal integer increases. For the proof, JSON fields and tests see [Pair check](PAIR-TESTS.md).
+
 ## Bring your own requests
 
 Use a UTF-8 file ending in `.csv` or `.json`, with an optional leading UTF-8 byte order mark. A file extension is case-insensitive. For standard input use `-` and choose the input type explicitly.
@@ -108,7 +137,7 @@ A constant number of sorts and binary searches takes `O(n log n)` comparisons an
 - `tests/test_tilings.py` uses a second 2,048-request case. It checks an overlapping chain of 1,024 singles, 1,023 doubles and one inferior full-length request. Every optimal schedule tiles 1,024 minutes exactly. With `d` two-minute choices there are `1024-d` tiles, and choosing the `d` double positions gives `C(1024-d, d)` distinct schedules. Summing these binomial coefficients checks the exact count independently. The test also checks every inclusion count, both focused alternatives, and identical JSON output after reversing the rows and changing the input format.
 - `tests/test_report.py` reads back the static report, checks each row against oracle-verified values and verifies that markup in a title remains text. `tests/test_build.py` compares two isolated builds byte for byte and exercises the detached program with valid and invalid inputs.
 
-The model excludes multiple rooms, setup buffers, time zones, dates, overnight sessions, split bookings, dependencies and joint requirements. It does not resolve conflicts by fairness or business policy. Every what-if comparison changes **one** requirement. Unicode normalization, visual lookalike detection, spreadsheet import conventions and interactive editing are outside the contract. Tests cover a finite domain and representative boundary cases.
+The model excludes multiple rooms, setup buffers, time zones, dates, overnight sessions, split bookings, dependencies and arbitrary groups of mandatory requests. It does not resolve conflicts by fairness or business policy. The main CLI checks one requirement. The optional pair command checks two named requests and hypothetical increases to their priorities. Unicode normalization, visual lookalike detection, spreadsheet import conventions and interactive editing are outside the contract. Tests cover a finite domain and representative boundary cases.
 
 ## Portable offline build
 
@@ -122,6 +151,10 @@ If you have the offline demo ZIP, extract it first. Open `demo.html` or run `pyt
 
 The build writes six named files in `dist/` under the current directory. Rebuilding replaces those outputs. The standalone `roomplan.pyz` includes both example inputs and the report styles. It requires a local Python interpreter. The three ready-made pages `demo.html`, `require-E.html` and `omit-D.html` can be viewed offline without Python. Their content is generated by running the packaged CLI.
 
+**Optional offline pair demo**
+
+Run `python3 -I -B -S build_pairs.py` to create `dist/roomplan-pairs-demo.zip`. Extract it to a new directory. Open `pair-demo.html` for the interactive example, or compare `morning-one.html` and `morning-two.html`. These reports need no Python or scripts once generated. Keep the extracted companion files together to run `python3 -I -B -S paircheck.py --demo` with the bundled `roomplan.pyz`. The original build command still produces the same six files.
+
 ## AI disclosure
 
-OpenAI Codex provided substantial assistance. Given the project brief, it designed and wrote the planner, input validation, CLI, reports, synthetic examples, build script, tests and this documentation. It ran the checks and revised the implementation in response to failures. The exhaustive oracle uses a separate algorithm written by the same AI assistant. It is an independent calculation, with no claim of a separate human audit. The participant is responsible for reviewing and being able to explain every part of the project.
+OpenAI Codex provided substantial assistance. Given the project brief, it designed and wrote the planner, input validation, CLI, reports, synthetic examples, build script, tests and this documentation. It ran the checks and revised the implementation in response to failures. It also designed, wrote and tested the pair extension, its examples and the offline grid. The exhaustive oracles use separate algorithms written by the same AI assistant. It is an independent calculation, with no claim of a separate human audit. The participant is responsible for reviewing and being able to explain every part of the project.

@@ -2,6 +2,7 @@
 import io
 from itertools import combinations, product
 import json
+import random
 import sys
 import unittest
 
@@ -51,6 +52,18 @@ class PairProof(unittest.TestCase):
                     request("B", 0, 1, 10**9-2), request("C", 1, 2, 1+extra)]
             self.check(rows, ("A", "D"))
             self.check(rows[::-1], ("D", "A"))
+
+    def test_seeded_irregular_gaps_and_priority_ceilings(self):
+        rng = random.Random(20261219)
+        for i in range(96):
+            rows = []
+            for j in range(rng.randint(2, 8)):
+                a, b = sorted(rng.sample((0, 7, 18, 60, 65, 713, 721, 1439, 1440), 2))
+                weight = rng.randint(1, 5) if i % 2 else 10**9-rng.randrange(7)
+                rows.append(request(f"Q{j}", a, b, weight))
+            pair = rng.sample([r["id"] for r in rows], 2)
+            with self.subTest(case=i, pair=pair):
+                self.check(rows, pair)
 
     def check(self, rows, pair):
         args = parser().parse_args(["-", "--input-format", "csv", "--pair", *pair])
