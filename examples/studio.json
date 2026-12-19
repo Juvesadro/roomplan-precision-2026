@@ -1,0 +1,7 @@
+[
+  {"id":"A", "title":"Field recording", "start":"09:00", "end":"09:30", "priority":2},
+  {"id":"B", "title":"Sound editing", "start":"09:30", "end":"10:15", "priority":3},
+  {"id":"C", "title":"Studio masterclass", "start":"09:00", "end":"10:15", "priority":5},
+  {"id":"D", "title":"Listening session", "start":"10:15", "end":"11:00", "priority":4},
+  {"id":"E", "title":"Full morning, one workshop", "start":"09:00", "end":"11:00", "priority":8}
+]

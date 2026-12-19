@@ -1,0 +1,6 @@
+id,title,start,end,priority
+A,Field recording,09:00,09:30,2
+B,Sound editing,09:30,10:15,3
+C,Studio masterclass,09:00,10:15,5
+D,Listening session,10:15,11:00,4
+E,"Full morning, one workshop",09:00,11:00,8
