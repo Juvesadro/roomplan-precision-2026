@@ -1,5 +1,7 @@
-"""Plain text and machine-readable views of exactly the same result."""
+"""Text, HTML and machine-readable views of exactly the same result."""
 import json
+
+from .report import page
 
 
 def plain(report):
@@ -39,4 +41,6 @@ def plain(report):
 def render(report, fmt):
     if fmt == "json":
         return json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    if fmt == "html":
+        return page(report)
     return plain(report)

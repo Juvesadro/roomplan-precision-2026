@@ -25,7 +25,7 @@ def arguments():
     source.add_argument("file", nargs="?", help="UTF-8 .csv or .json file, or - for stdin")
     source.add_argument("--demo", action=Once, nargs=0, help="use the studio example and explain C by default")
     parser.add_argument("--input-format", action=Once, choices=("csv", "json"), help="required for stdin only")
-    parser.add_argument("--format", action=Once, choices=("text", "json"), help="output format (default: text)")
+    parser.add_argument("--format", action=Once, choices=("text", "json", "html"), help="output format (default: text)")
     parser.add_argument("--explain", action=Once, metavar="ID", help="show best schedules with and without this request")
     return parser
 
