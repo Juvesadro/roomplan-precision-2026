@@ -1,0 +1,5 @@
+id,title,start,end,priority
+A,Opening interview,09:00,10:00,3
+B,Recording class,09:00,11:00,5
+C,Sound workshop,10:00,12:00,5
+D,Closing interview,11:00,12:00,3
