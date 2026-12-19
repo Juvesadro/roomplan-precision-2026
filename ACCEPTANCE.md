@@ -1,6 +1,6 @@
 # Roomplan • Precision acceptance tests
 
-Written before the build, 19 December 2026. The earlier five-request feasibility exercise was run during this event. This implementation is being written in this folder for this competition. Only synthetic examples are used.
+The initial test criteria were recorded before implementation on 19 December 2026. All examples are synthetic.
 
 ## Claim
 
