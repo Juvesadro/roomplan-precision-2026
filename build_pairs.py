@@ -9,6 +9,7 @@ from zipfile import ZipFile, ZipInfo
 SOURCE = Path(__file__).resolve().parent
 PYTHON = [sys.executable, "-I", "-B", "-S"]
 ORIGINAL = ("roomplan.pyz", "studio.csv", "studio.json", "demo.html", "require-E.html", "omit-D.html")
+MORNINGS = ("morning-one", "morning-two")
 PAIR = ("paircheck.py", "pairlogic.py", "pairview.py", "pairview.css", "pair-demo.csv")
 
 
@@ -25,8 +26,16 @@ def build():
         report = subprocess.check_output([*PYTHON, "paircheck.py", "--demo", "--format", "html"],
                                          cwd=stage)
         (stage / "pair-demo.html").write_bytes(report)
+        examples = []
+        for name in MORNINGS:
+            filename = name + ".csv"
+            shutil.copyfile(SOURCE / "examples" / filename, stage / filename)
+            page = subprocess.check_output([*PYTHON, "paircheck.py", filename,
+                                            "--pair", "A", "D", "--format", "html"], cwd=stage)
+            (stage / (name + ".html")).write_bytes(page)
+            examples.extend([filename, name + ".html"])
         with ZipFile(target, "w") as archive:
-            for name in ORIGINAL + PAIR + ("pair-demo.html",):
+            for name in ORIGINAL + PAIR + ("pair-demo.html",) + tuple(examples):
                 # Same fixed ZIP metadata as the base build, independent of the clock.
                 info = ZipInfo(name, date_time=(2026, 12, 19, 0, 0, 0))
                 info.create_system = 3

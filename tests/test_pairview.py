@@ -82,11 +82,12 @@ class PortablePair(unittest.TestCase):
             success(self, entry=ROOT / "build.py", cwd=base)
             originals = {p.name: p.read_bytes() for p in (base / "dist").iterdir()}
             additions = {"paircheck.py", "pairlogic.py", "pairview.py", "pairview.css", "pair-demo.csv"}
+            examples = {"morning-" + n + ext for n in ("one", "two") for ext in (".csv", ".html")}
             offline = base / "extracted"
             with ZipFile(first) as bundle:
                 self.assertIsNone(bundle.testzip())
-                self.assertEqual(len(bundle.namelist()), 12)
-                self.assertEqual(set(bundle.namelist()), set(originals) | additions | {"pair-demo.html"})
+                self.assertEqual(len(bundle.namelist()), 16)
+                self.assertEqual(set(bundle.namelist()), set(originals) | additions | examples | {"pair-demo.html"})
                 for name, data in originals.items():
                     self.assertEqual(bundle.read(name), data)
                 for name in additions:
@@ -99,6 +100,11 @@ class PortablePair(unittest.TestCase):
                 self.assertEqual(actual, success(self, *args, entry=ENTRY))
                 if kind == "html":
                     self.assertEqual(actual.encode(), (offline / "pair-demo.html").read_bytes())
+            for name in ("morning-one", "morning-two"):
+                source = ROOT / "examples" / (name + ".csv")
+                self.assertEqual(source.read_bytes(), (offline / source.name).read_bytes())
+                page = success(self, str(source), "--pair", "A", "D", "--format", "html", entry=ENTRY)
+                self.assertEqual(page.encode(), (offline / (name + ".html")).read_bytes())
             normal = success(self, "pair-demo.csv", "--pair", "A", "D", entry=entry, cwd=offline)
             self.assertEqual(normal, success(self, "--demo", entry=ENTRY))
             args = ["-", "--input-format", "json", "--pair", "A", "D", "--format", "html"]
