@@ -51,7 +51,7 @@ class Cli(unittest.TestCase):
     def test_reordered_columns_bom_quotes_and_maximum_fields(self):
         rows = [dict(ONE, id="A" + "_1-" * 10 + "Z", title='"' * 80, priority=10**9),
                 dict(ONE, id="a", title='Köln, "Klang" & 音楽 🎵'),
-                dict(ONE, id="A", title="Different case")]
+                dict(ONE, id="A", title='Different case "\\\\\\"[{[]}]')]
         bom = b"\xef\xbb\xbf"
         data = csv_bytes(rows, ["priority", "start", "title", "end", "id"])
         with tempfile.TemporaryDirectory() as folder:
@@ -94,7 +94,11 @@ class Cli(unittest.TestCase):
                 (["--demo", "--input-format", "csv"], "only for stdin"),
                 (["--demo", "--explain", "x"], "unknown request"),
                 (["--demo", "--format", "xml"], "invalid choice"),
-                (["--demo", "--expl", "C"], "unrecognized arguments"),
+                (["--demo", "--expl=C"], "unrecognized arguments"),
+                (["--demo", "--format", "json", "--format=text"], "only occur once"),
+                (["--demo", "--demo"], "only occur once"),
+                (["--demo", "--explain", "A", "--explain", "B"], "only occur once"),
+                (["-", "--input-format", "csv", "--input-format", "json"], "only occur once"),
                 (["-"], "stdin needs"), (["no.txt"], ".csv or .json"),
                 ([str(Path(folder, "absent.csv"))], "missing"),
                 ([str(SAMPLE / "studio.csv"), "--input-format", "csv"], "only for stdin"),
@@ -109,6 +113,9 @@ class Cli(unittest.TestCase):
             (b"{}", "array"), (b"null", "array"), (b"[[]]", "exactly"),
             (b'[{"id":"a","\\u0069d":"b"}]', "duplicate JSON key"),
             (b"[" * 3000 + b"]" * 3000, "nesting"),
+            (b"[" * (ONE_MIB // 2) + b"]" * (ONE_MIB // 2), "nesting"),
+            (b'[{"title":{"wrong":1}}]', "nesting"),
+            (b"]", "closing delimiter"),
             (b"[" + b"9" * 10_000 + b"]", "positive integer"),
             (b"[1.0]", "finite integers"), (b"[1e3]", "finite integers"),
             (b"[NaN]", "finite integers"), (b"[-Infinity]", "finite integers"),

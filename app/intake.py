@@ -75,14 +75,39 @@ def _small_int(token):
     return int(token)
 
 
+def _bound_depth(text):
+    """Reject nested containers before asking the recursive decoder to parse.
+
+    A valid request needs only an outer array and a flat object. Ignore
+    brackets inside strings, including after an escaped quote. json.loads
+    remains responsible for the actual syntax and matching delimiters.
+    """
+    depth = 0
+    quoted = escaped = False
+    for char in text:
+        if escaped:
+            escaped = False
+        elif quoted and char == "\\":
+            escaped = True
+        elif char == '"':
+            quoted = not quoted
+        elif not quoted and char in "[{":
+            depth += 1
+            if depth > 2:
+                raise ValueError("JSON nesting exceeds an array of flat objects")
+        elif not quoted and char in "]}":
+            depth -= 1
+            if depth < 0:
+                raise ValueError("invalid JSON closing delimiter")
+
+
 def _json_rows(text):
+    _bound_depth(text)
     try:
         rows = json.loads(text, object_pairs_hook=_object, parse_int=_small_int,
                           parse_float=_reject_number, parse_constant=_reject_number)
     except json.JSONDecodeError as exc:
         raise ValueError(f"invalid JSON at line {exc.lineno}, column {exc.colno}") from None
-    except RecursionError:
-        raise ValueError("JSON nesting is too deep") from None
     if type(rows) is not list:
         raise ValueError("expected a JSON array of request objects")
     return rows
