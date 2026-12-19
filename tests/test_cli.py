@@ -14,13 +14,24 @@ ONE_MIB = 1_048_576
 
 
 class Cli(unittest.TestCase):
-    def reject(self, args, data, contains):
+    def reject(self, args, data, *messages):
         result = run_cli(*args, data=data)
         self.assertEqual((result.returncode, result.stdout), (2, b""))
         error = result.stderr.decode("utf-8")
         self.assertNotIn("Traceback", error)
         self.assertIn("error:", error)
-        self.assertIn(contains, error)
+        for message in messages:
+            self.assertIn(message, error)
+
+    def test_help_and_last_minute_booking(self):
+        usage = success(self, "--help")
+        for option in ("--demo", "--input-format", "--format", "--explain"):
+            self.assertIn(option, usage)
+        rows = [request("00", 1439, 1440, 1), request("0", 0, 1439, 10**9)]
+        report = success(self, *CSV_STDIN, "--explain", "00", "--format", "json",
+                         data=csv_bytes(rows))
+        check_report(self, rows, json.loads(report), "00")
+        self.assertEqual(json.loads(report)["chosen"], ["0", "00"])
 
     def test_all_studio_choices_via_files_demo_and_stdin(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -135,15 +146,20 @@ class Cli(unittest.TestCase):
                 with self.subTest(field=field, value=value):
                     row = dict(ONE, id="Y")
                     row[field] = value
-                    self.reject(JSON_STDIN, json.dumps([ONE, row]).encode(), "error:")
+                    if field == "priority" and value == 1.5:
+                        message = "finite integers"
+                    elif field == "id" and value == "X":
+                        message = "duplicate request id"
+                    else:
+                        message = field
+                    self.reject(JSON_STDIN, json.dumps([ONE, row]).encode(), message)
         for row, message in [
             (dict(ONE, start="09:00", end="08:59"), "later"),
             (dict(ONE, extra=""), "exactly"),
             ({k: v for k, v in ONE.items() if k != "end"}, "exactly"),
             (ONE, "duplicate request"),
         ]:
-            self.reject(JSON_STDIN, json.dumps([ONE, row]).encode(), "record 2")
-            self.reject(JSON_STDIN, json.dumps([ONE, row]).encode(), message)
+            self.reject(JSON_STDIN, json.dumps([ONE, row]).encode(), "record 2", message)
 
     def test_bad_csv_structure_numeric_syntax_and_duplicates(self):
         header = csv_bytes([])

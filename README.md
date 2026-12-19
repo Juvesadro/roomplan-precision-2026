@@ -84,7 +84,7 @@ A schedule is a subset of request IDs. Time intervals include their start and ex
 |---|---|
 | `score`, `plans`, `chosen` | Maximum total priority, exact number of distinct optimal ID sets and one deterministic chronological example. |
 | `requests` | Rows ordered by start, end and ID. Each includes the original fields plus the values below. |
-| `in_optima`, `status` | Number of optimal schedules containing the request. All gives `always`, zero gives `never`, any intermediate count gives `sometimes`. These are counts, not predictions of demand. |
+| `in_optima`, `status` | Number of optimal schedules containing the request. All gives `always`, zero gives `never`, any intermediate count gives `sometimes`. These counts describe the schedules for this input. |
 | `best_with`, `loss_if_required` | Maximum score when the request is mandatory, and the gap to the unrestricted maximum. |
 | `explanation` | `null` without a focus. With a focus, `with` and `without` each give `score`, `loss`, `plans` and `chosen` under that constraint. A branch counts its own best plans even when its score is lower. |
 

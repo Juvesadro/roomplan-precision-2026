@@ -12,4 +12,4 @@ No discrepancy is allowed. An independent subset enumerator must agree on the op
 
 Reject malformed and ambiguous data without a traceback or partial result. Probe missing and duplicate keys, CSV shape and quoting, invalid bytes and controls, invalid times and numbers, duplicate IDs, input and request limits, unknown focus and incompatible options. Exercise the maximum supported case with exact counts beyond fixed-width integers.
 
-Test from an empty output folder and fresh checkout with no package installs, including a detached offline build. Compare builds byte for byte. A sample with no external assets must work entirely locally. These are correctness checks, not a jury score.
+Test from an empty output folder and fresh checkout with no package installs, including a detached offline build. Compare builds byte for byte. A sample with no external assets must work entirely locally. These checks measure correctness. The judges assign the competition score.
